@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Miss Grand All Starbox | People's Choice Voting</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Arial', sans-serif;
+    background: radial-gradient(circle, #111, #000);
+    color: gold;
+    text-align: center;
+}
+
+h1 {
+    margin-top: 20px;
+    font-size: 2.5em;
+    letter-spacing: 2px;
+}
+
+.container {
+    width: 90%;
+    max-width: 900px;
+    margin: auto;
+}
+
+.card {
+    background: linear-gradient(145deg, #000, #1a1a1a);
+    border: 2px solid gold;
+    border-radius: 15px;
+    padding: 15px;
+    margin: 15px 0;
+    box-shadow: 0 0 15px rgba(255,215,0,0.3);
+}
+
+.country {
+    font-size: 1.3em;
+    font-weight: bold;
+}
+
+.votes {
+    font-size: 1.1em;
+    margin: 5px 0;
+}
+
+.rank {
+    font-size: 1em;
+    color: #ffd700;
+}
+
+button {
+    background: gold;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #fff3a0;
+}
+
+.footer {
+    margin: 30px 0;
+    font-size: 0.9em;
+    opacity: 0.8;
+}
+</style>
+</head>
+
+<body>
+
+<h1>👑 MISS GRAND ALL STARBOX 👑</h1>
+<h2>People’s Choice Voting</h2>
+
+<div class="container" id="votingContainer"></div>
+
+<div class="footer">
+    Public Voting | Live Ranking | Gold & Black Theme
+</div>
+
+<script>
+const countries = [
+    "Nicaragua",
+    "Spain",
+    "Colombia",
+    "Thailand",
+    "Puerto Rico",
+    "Philippines",
+    "Brazil",
+    "Vietnam",
+    "Canada",
+    "Côte d'Ivoire",
+    "Czech Republic"
+];
+
+let votes = JSON.parse(localStorage.getItem("mg_votes_v2"));
+
+if (!votes) {
+    votes = {
+        "Nicaragua": 120432,
+        "Spain": 80321,
+        "Colombia": 70456,
+        "Thailand": 60988,
+        "Puerto Rico": 50124,
+        "Philippines": 42890,
+        "Brazil": 39950,
+        "Vietnam": 36540,
+        "Canada": 28760,
+        "Côte d'Ivoire": 25480,
+        "Czech Republic": 21930
+    };
+    localStorage.setItem("mg_votes_v2", JSON.stringify(votes));
+}
+
+function vote(country) {
+    votes[country]++;
+    localStorage.setItem("mg_votes_v2", JSON.stringify(votes));
+    render();
+}
+
+function render() {
+    const container = document.getElementById("votingContainer");
+    container.innerHTML = "";
+
+    const sorted = Object.entries(votes)
+        .sort((a, b) => b[1] - a[1]);
+
+    sorted.forEach(([country, count], index) => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+            <div class="rank">Rank #${index + 1}</div>
+            <div class="country">${country}</div>
+            <div class="votes">Votes: ${count.toLocaleString()}</div>
+            <button onclick="vote('${country}')">VOTE</button>
+        `;
+        container.appendChild(card);
+    });
+}
+
+render();
+
+/* AUTO RUNNING VOTES (CAN CHANGE RANKINGS) */
+setInterval(() => {
+    const randomCountry = countries[Math.floor(Math.random() * countries.length)];
+    votes[randomCountry] += Math.floor(Math.random() * 4) + 1;
+    localStorage.setItem("mg_votes_v2", JSON.stringify(votes));
+    render();
+}, 1800);
+</script>
+
+</body>
+</html>
